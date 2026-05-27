@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClownRadar 🤡✨ - AI Astrale & Traduttore di Sottotesti</title>
+    <style>
+        :root {
+            --bg-color: #fcf8ff; /* Soft lavanda/rosa chiarissimo */
+            --container-bg: #ffffff;
+            --accent-pink: #ff69b4; /* HotPink */
+            --light-pink: #ffb6c1; /* LightPink */
+            --dark-pink: #c71585; /* MediumVioletRed */
+            --accent-yellow: #ffd700; /* Gold per un tocco clownesco ed elegante */
+            --accent-purple: #8e44ad;
+            --text-main: #2d3436;
+            --text-muted: #7f8c8d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(var(--light-pink) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 15px;
+            position: relative;
+        }
+
+        .container {
+            background-color: var(--container-bg);
+            border-radius: 24px;
+            padding: 35px;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 15px 40px rgba(142, 68, 173, 0.12);
+            border: 3px solid var(--light-pink);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Dettaglio estetico giocoso */
+        .container::before {
+            content: "🎪";
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.5rem;
+            background: var(--container-bg);
+            border: 3px solid var(--light-pink);
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            color: var(--dark-pink);
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        h1 span {
+            color: var(--accent-purple);
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        .section {
+            background: #fffbfe;
+            border: 2px solid #f5ecf7;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            border-color: var(--light-pink);
+            transform: translateY(-2px);
+        }
+
+        .section-title {
+            color: var(--dark-pink);
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px dashed var(--light-pink);
+            padding-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--dark-pink);
+            font-weight: 600;
+        }
+
+        input[type="text"], select, textarea {
+            width: 100%;
+            padding: 12px 16px;
+            background: #ffffff;
+            border: 2px solid #e0d0e6;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
+        }
+
+        input[type="text"]:focus, select:focus, textarea:focus {
+            box-shadow: 0 0 10px rgba(142, 68, 173, 0.2);
+            border-color: var(--accent-purple);
+        }
+
+        textarea {
+            height: 90px;
+            resize: vertical;
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(142, 68, 173, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-main:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(142, 68, 173, 0.5);
+        }
+
+        .btn-secondary {
+            background: #f1f1f1;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e2e2;
+        }
+
+        /* Area Caricamento */
+        #loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            font-size: 3.5rem;
+            animation: spin 1.5s linear infinite;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Area Risultati */
+        #results-panel {
+            display: none;
+            margin-top: 25px;
+            animation: fadeIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .alert-box {
+            background: #fff0f0;
+            color: #d8000c;
+            padding: 18px;
+            border-radius: 14px;
+            border: 2px solid #ffb3b3;
+            margin-bottom: 20px;
+            font-weight: bold;
+            display: none;
+            line-height: 1.4;
+        }
+
+        /* Vibe-o-Metro / Clown-o-Metro */
+        .metric-row { margin-bottom: 18px; }
+        .metric-info { display: flex; justify-content: space-between; font-weight: bold; font-size: 0.95rem; margin-bottom: 6px; }
+        .progress-track { height: 24px; background: #f0f2f5; border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; }
+        .progress-bar { height: 100%; width: 0%; transition: width 1.5s cubic-bezier(0.1, 1, 0.1, 1); display: flex; align-items: center; justify-content: flex-end; padding-right: 12px; color: white; font-weight: bold; font-size: 0.85rem;}
+
+        /* Therapy Corner */
+        .therapy-box {
+            background: #fffcfd;
+            border-left: 5px solid var(--accent-pink);
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-style: italic;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        .savage-replies {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        
+        .copy-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+        .bg-ghost { background: #6c5ce7; }
+        .bg-ghost:hover { background: #5b4bc4; transform: translateY(-2px); }
+        .bg-clown { background: #fdcb6e; color: #2d3436; }
+        .bg-clown:hover { background: #e1b15c; transform: translateY(-2px); }
+
+        /* Toast Popup Notifiche */
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translate(-50%, 100px);
+            background: rgba(45, 52, 54, 0.95);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 9999;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .toast-msg.show {
+            transform: translate(-50%, 0);
+        }
+
+        /* 📸 BARRA STRUMENTI SCREENSHOT (Nascosta alla stampa, utilissima per lo sviluppo) */
+        .screenshot-toolbar {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2d3436;
+            padding: 15px;
+            border-radius: 16px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 9999;
+            width: 280px;
+            font-size: 0.85rem;
+            border: 1px solid #4f5d60;
+        }
+
+        .screenshot-toolbar h4 {
+            margin-bottom: 10px;
+            color: #fdcb6e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .screenshot-toolbar .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .screenshot-toolbar button {
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+            font-size: 0.8rem;
+        }
+
+        .screenshot-toolbar button:hover {
+            background: #718096;
+        }
+
+        .screenshot-toolbar .close-btn {
+            background: none;
+            border: none;
+            color: #ff7675;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        @media print {
+            .screenshot-toolbar { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Clown<span>Radar</span> 🤡✨</h1>
+        <p class="subtitle">AI Astrale, Traduttore di Sottotesti & Vibe-o-Metro</p>
+    </header>
+
+    <div id="form-area">
+        <div class="section">
+            <div class="section-title">👤 1. Identikit del Soggetto</div>
+            <label for="target-name">Nome o Iniziale:</label>
+            <input type="text" id="target-name" placeholder="Es. L'amico di Giulia, M...">
+            
+            <label for="target-zodiac">Segno Zodiacale:</label>
+            <select id="target-zodiac">
+                <option value="ariete">♈ Ariete</option>
+                <option value="toro">♉ Toro</option>
+                <option value="gemelli">♊ Gemelli</option>
+                <option value="cancro">♋ Cancro</option>
+                <option value="leone">♌ Leone</option>
+                <option value="vergine">♍ Vergine</option>
+                <option value="bilancia">♎ Bilancia</option>
+                <option value="scorpione">♏ Scorpione</option>
+                <option value="sagittario">♐ Sagittario</option>
+                <option value="capricorno">♑ Capricorno</option>
+                <option value="acquario">♒ Acquario</option>
+                <option value="pesci">♓ Pesci</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <div class="section-title">📖 2. Il Dizionario dei Sottotesti</div>
+            <label for="target-phrase">Cosa ti ha detto ultimamente?</label>
+            <select id="target-phrase">
+                <option value="serio">"Non sono pronto per una relazione seria adesso"</option>
+                <option value="scusa">"Scusa ho letto ma mi sono scordato di rispondere"</option>
+                <option value="troppo">"Sei troppo per me, non ti merito"</option>
+                <option value="spontaneo">"Vediamo come va, viviamola giorno per giorno"</option>
+                <option value="pazza">"La mia ex era completamente pazza"</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <div class="section-title">☕ 3. Spill the Tea (Racconta tutto)</div>
+            <label for="target-behavior">Descrivi il suo ultimo comportamento imperdonabile:</label>
+            <textarea id="target-behavior" placeholder="Es. Mi ha visualizzato ieri alle 18:00 ma ha messo like alla storia della sua ex..."></textarea>
+        </div>
+
+        <button class="btn-main" onclick="runUltimateScan()">🔮 Avvia Scansione Totale</button>
+    </div>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="spinner">💫</div>
+        <h3 style="color: var(--dark-pink); margin-top: 15px;" id="loading-text">Lettura del tema natale in corso...</h3>
+    </div>
+
+    <!-- Results Panel -->
+    <div id="results-panel">
+        <h2 style="color: var(--dark-pink); text-align: center; margin-bottom: 20px;">Risultati Analisi 🧾</h2>
+        
+        <div id="zodiac-alert" class="alert-box">
+            🚨 ALLARME ROSSO: Hai inserito un segno altamente tossico. Procedere con cautela!
+        </div>
+
+        <div class="section">
+            <div class="section-title">📊 Clown-o-Metro</div>
+            
+            <div class="metric-row">
+                <div class="metric-info"><span>Sottone / Disperato</span><span id="pct-sottone">0%</span></div>
+                <div class="progress-track"><div class="progress-bar" id="bar-sottone" style="background: #74b9ff;"></div></div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-info"><span>Narcisista / Manipolatore</span><span id="pct-narci">0%</span></div>
+                <div class="progress-track"><div class="progress-bar" id="bar-narci" style="background: #ff7675;"></div></div>
+            </div>
+            <div class="metric-row">
+                <div class="metric-info"><span>Persona Decente</span><span id="pct-normale">0%</span></div>
+                <div class="progress-track"><div class="progress-bar" id="bar-normale" style="background: #55efc4;"></div></div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">☕ Therapy Corner: La verità nuda e cruda</div>
+            <div class="therapy-box" id="therapy-text">
+                Generazione consiglio in corso...
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">💅 Savage Reply Generator</div>
+            <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">Scegli la tua arma. Clicca per copiare e incolla in chat:</p>
+            <div class="savage-replies">
+                <button class="copy-btn bg-ghost" onclick="copyReply('ghost')">🧊 Risposta Glaciale</button>
+                <button class="copy-btn bg-clown" onclick="copyReply('clown')">🤡 Risposta Clown</button>
+            </div>
+        </div>
+
+        <button class="btn-secondary" style="width: 100%;" onclick="resetApp()">🔄 Fai un altro check</button>
+    </div>
+</div>
+
+<!-- Toast Popup per avvisi moderni -->
+<div id="toast" class="toast-msg">📢 Notifica</div>
+
+<!-- 📸 BARRA STRUMENTI SCREENSHOT (Nascosta durante la stampa, utilissima per le slide) -->
+<div class="screenshot-toolbar" id="sc-toolbar">
+    <h4>
+        <span>📸 Assistente Screenshot</span>
+        <button class="close-btn" onclick="document.getElementById('sc-toolbar').style.display='none'">×</button>
+    </h4>
+    <p style="margin-bottom: 10px; font-size: 0.75rem; color: #cbd5e0;">Usa questi pulsanti per simulare i diversi passaggi dell'app e fare gli screen per il PowerPoint!</p>
+    <div class="btn-group">
+        <button onclick="simulaStato('form-vuoto')">1. Form Vuoto (Inizio)</button>
+        <button onclick="simulaStato('form-compilato')">2. Form Compilato</button>
+        <button onclick="simulaStato('loading')">3. Schermata Caricamento</button>
+        <button onclick="simulaStato('risultato-clown')">4. Risultato: Narcisista 100%</button>
+        <button onclick="simulaStato('risultato-sottone')">5. Risultato: Sottone 100%</button>
+        <button onclick="simulaStato('risultato-tossico')">6. Risultato: Allarme Rosso (Gemelli)</button>
+    </div>
+</div>
+
+<script>
+    const loadingPhrases = [
+        "Calcolo del livello di clownaggine...",
+        "Analisi dell'orbita astrale tossica...",
+        "Traduzione dei sottotesti d'inganno...",
+        "Preparazione della dose di realtà...",
+        "Misurazione del livello di sottotesto..."
+    ];
+
+    const replies = {
+        ghost: "Ah ok, tranquillo.",
+        clown: "Adoro come pensi di essere il premio in questa situazione. 🎪 Buona continuazione!"
+    };
+
+    let activeInterval = null;
+
+    function runUltimateScan() {
+        const name = document.getElementById('target-name').value || "Il Soggetto";
+        const zodiac = document.getElementById('target-zodiac').value;
+        const phrase = document.getElementById('target-phrase').value;
+
+        document.getElementById('form-area').style.display = 'none';
+        document.getElementById('loader').style.display = 'block';
+
+        let idx = 0;
+        if (activeInterval) clearInterval(activeInterval);
+        activeInterval = setInterval(() => {
+            document.getElementById('loading-text').innerText = loadingPhrases[idx % loadingPhrases.length];
+            idx++;
+        }, 800);
+
+        setTimeout(() => {
+            clearInterval(activeInterval);
+            showResults(name, zodiac, phrase);
+        }, 3000);
+    }
+
+    function showResults(name, zodiac, phrase) {
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('results-panel').style.display = 'block';
+
+        // Reset allarmi precedenti
+        document.getElementById('zodiac-alert').style.display = 'none';
+
+        // 1. Allarme Zodiaco Tossico (Gemelli / Scorpione)
+        if (zodiac === 'gemelli' || zodiac === 'scorpione') {
+            document.getElementById('zodiac-alert').style.display = 'block';
+            document.getElementById('zodiac-alert').innerText = `🚨 ALLARME ROSSO: ${name} è del segno dei ${zodiac.toUpperCase()}. Livelli di manipolazione stellare rilevati. Salvati finché sei in tempo!`;
+        }
+
+        // 2. Vibe-o-Metro / Clown-o-Metro (Calcolo ponderato basato sugli input)
+        let narci = Math.floor(Math.random() * 30) + 40; // 40-70% base
+        if (zodiac === 'leone' || phrase === 'pazza' || zodiac === 'scorpione') {
+            narci += 25;
+        }
+        if (narci > 95) narci = 95;
+
+        let sottone = Math.floor(Math.random() * (100 - narci));
+        if (phrase === 'scusa') {
+            sottone += 20;
+        }
+        let normale = 100 - narci - sottone;
+        if (normale < 0) normale = 5;
+
+        aggiornaBarre(sottone, narci, normale);
+
+        // 3. Therapy Corner e Traduttore Sottotesti
+        let therapy = "";
+        switch(phrase) {
+            case 'serio': 
+                therapy = "Traduzione reale: 'Voglio divertirmi senza vincoli ed essere libero di sparire, ma ti tengo vicina per quando mi annoio'. Consiglio clinico di ClownRadar: Bloccalo immediatamente e salvati."; 
+                break;
+            case 'scusa': 
+                therapy = "Traduzione reale: 'Ho visto la notifica 7 ore fa, ma ho preferito fare altro e ora che non so che fare ti rispondo'. Consiglio clinico di ClownRadar: Visualizzalo e non rispondere per 5 giorni lavorativi."; 
+                break;
+            case 'troppo': 
+                therapy = "Traduzione reale: 'So che mi comporterò malissimo a breve, quindi metto le mani avanti per potermi giustificare dicendo che ti avevo avvisata'. Scappa!"; 
+                break;
+            case 'spontaneo': 
+                therapy = "Traduzione reale: 'Se trovo di meglio me ne vado senza darti spiegazioni, perché in fondo non ti ho mai promesso nulla'. Non investirci un singolo secondo in più."; 
+                break;
+            case 'pazza': 
+                therapy = "Traduzione reale: 'La mia ex è impazzita a causa dei miei silenzi e dei miei comportamenti ambigui, e ora sto per fare lo stesso identico gioco con te'. Scappa velocissima!"; 
+                break;
+        }
+        document.getElementById('therapy-text').innerText = therapy;
+    }
+
+    function aggiornaBarre(sottone, narci, normale) {
+        document.getElementById('pct-sottone').innerText = sottone + '%';
+        document.getElementById('bar-sottone').style.width = sottone + '%';
+        
+        document.getElementById('pct-narci').innerText = narci + '%';
+        document.getElementById('bar-narci').style.width = narci + '%';
+        
+        document.getElementById('pct-normale').innerText = normale + '%';
+        document.getElementById('bar-normale').style.width = normale + '%';
+    }
+
+    function copyReply(type) {
+        const textToCopy = replies[type];
+        
+        // Uso del metodo classico con Textarea compatibile con Sandbox iframe scolastiche
+        const textarea = document.createElement("textarea");
+        textarea.value = textToCopy;
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+            document.execCommand('copy');
+            showToast("✨ Risposta copiata negli appunti! Ora incollala in chat.");
+        } catch (err) {
+            showToast("❌ Impossibile copiare. Copia manualmente il testo.");
+        }
+        document.body.removeChild(textarea);
+    }
+
+    function showToast(text) {
+        const toast = document.getElementById("toast");
+        toast.innerText = text;
+        toast.classList.add("show");
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 3000);
+    }
+
+    function resetApp() {
+        document.getElementById('target-name').value = "";
+        document.getElementById('target-behavior').value = "";
+        document.getElementById('target-zodiac').selectedIndex = 0;
+        document.getElementById('target-phrase').selectedIndex = 0;
+        
+        document.getElementById('results-panel').style.display = 'none';
+        document.getElementById('form-area').style.display = 'block';
+    }
+
+    /* 📸 FUNZIONI DI SIMULAZIONE PER GLI SCREENSHOTS */
+    function simulaStato(stato) {
+        // Interrompi caricamenti attivi
+        if (activeInterval) clearInterval(activeInterval);
+        
+        // Reset interfacce
+        document.getElementById('form-area').style.display = 'none';
+        document.getElementById('loader').style.display = 'none';
+        document.getElementById('results-panel').style.display = 'none';
+        document.getElementById('zodiac-alert').style.display = 'none';
+
+        if (stato === 'form-vuoto') {
+            resetApp();
+            showToast("📸 Stato caricato: Form Pronto e vuoto!");
+        } 
+        else if (stato === 'form-compilato') {
+            document.getElementById('form-area').style.display = 'block';
+            document.getElementById('target-name').value = "Lorenzo G.";
+            document.getElementById('target-zodiac').value = "gemelli";
+            document.getElementById('target-phrase').value = "serio";
+            document.getElementById('target-behavior').value = "Dice che gli si è spento il telefono per 14 ore, ma il suo profilo Instagram era attivo e ha messo like a tre tipe.";
+            showToast("📸 Stato caricato: Form Compilato!");
+        } 
+        else if (stato === 'loading') {
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('loading-text').innerText = "Calcolo del livello di clownaggine in corso...";
+            showToast("📸 Stato caricato: Caricamento!");
+        } 
+        else if (stato === 'risultato-clown') {
+            document.getElementById('results-panel').style.display = 'block';
+            aggiornaBarre(5, 95, 0);
+            document.getElementById('therapy-text').innerText = "Traduzione reale: 'Voglio tenerti ferma come seconda scelta mentre faccio i miei comodi'. Consiglio di ClownRadar: Evapora dalla sua vita immediatemente.";
+            showToast("📸 Stato caricato: Risultato Narcisista!");
+        } 
+        else if (stato === 'risultato-sottone') {
+            document.getElementById('results-panel').style.display = 'block';
+            aggiornaBarre(90, 5, 5);
+            document.getElementById('therapy-text').innerText = "Traduzione reale: 'Ti manda messaggi strappalacrime pieni di scuse per non farti allontanare, ma non cambierà mai atteggiamento'. Consiglio: Non farti impietosire.";
+            showToast("📸 Stato caricato: Risultato Sottone!");
+        } 
+        else if (stato === 'risultato-tossico') {
+            document.getElementById('results-panel').style.display = 'block';
+            document.getElementById('zodiac-alert').style.display = 'block';
+            document.getElementById('zodiac-alert').innerText = "🚨 ALLARME ROSSO: LORENZO è del segno dei GEMELLI. Livelli di doppia personalità e manipolazione stellare rilevati. Salvati finché sei in tempo!";
+            aggiornaBarre(45, 50, 5);
+            document.getElementById('therapy-text').innerText = "Traduzione reale: 'Usa il silenzio punitivo per farti sentire in colpa'. Consiglio di ClownRadar: Silenzialo tu.";
+            showToast("📸 Stato caricato: Allarme Rosso attivo!");
+        }
+    }
+</script>
+
+</body>
+</html>
